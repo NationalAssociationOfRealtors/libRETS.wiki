@@ -1,132 +1,72 @@
-Update 2015-02-09
+Information provided by David Riggs:
 
-Building on CentOS 7.0:
+Building librets on Debian (Ubuntu Breezy):
 
-This is built using a Vagrant box that can be found at:
+sudo apt-get install libexpat1-dev libcurl3-dev libboost-dev \
+	libboost-filesystem-dev cantlr libantlr-dev autoconf
+sudo ln -s `which cantlr` /usr/bin/antlr
+./autogen.sh && ./configure && make
+sudo make install
+From Eli Ribble:
 
-You can use Yum to install all of the dependencies. Download the libRETS tarball, extract it, and cd into it. Then invoke the following script:
+If you would like SWIG support (such as Python bindings), you'll also want to add the swig package before configuring. This would mean you would do the following
 
-#! /bin/sh
+sudo apt-get install libexpat1-dev libcurl3-dev libboost-dev \
+	libboost-filesystem-dev cantlr libantlr-dev swig python2.5-dev
+sudo ln -s `which cantlr` /usr/bin/antlr
+./autogen.sh
+./configure
+make
+sudo make install
+Now, when I did this, it enabled java and PERL for me. I had to disable them as neither one was set up correctly, and I only really wanted python. You can do so with the following change
 
-sudo yum install --assumeyes antlr-tool autoconf boost-devel expat-devel libcurl-devel gcc-c++ swig python-devel
+./configure --disable-java --disable-perl
+Even then, it refused to build properly because of some peculiarities of the 64-bit platform I work on. For the sake of record-keeping, my error looked like this:
 
-# This is a sample configuration script that I use on FreeBSD for
-# librets development. It can be customized for your own
-# environment.
+> /usr/bin/ld: /home/eli/Consulting/RETS/librets-1.2.1/build/librets/ 
+> lib/librets.a(CapabilityUrls.o): relocation R_X86_64_32 against `a  
+> local symbol' can not be used when making a shared object; recompile  
+> with -fPIC
+> /home/eli/Consulting/RETS/librets-1.2.1/build/librets/lib/librets.a:
+> could not read symbols: Bad value
+> collect2: ld returned 1 exit status
+> error: command 'g++' failed with exit status 1
+> make[1]: *** [build/swig/python/_librets.so] Error 1
+> make[1]: Leaving directory `/home/eli/Consulting/RETS/librets-1.2.1'
+> make: *** [all] Error 2
+The solution, from Keith Garner, turned out to enable fPIC (which is disabled by default on 64-bit) and enable shared dependencies. That can be done with
 
-./autogen.sh 
+./configure --disable-java --disable-perl --enable-fPIC --enable-shared_dependencies
+And with that, it built just fine for me on 64-bit Ubuntu Hardy Heron. However, this will install the files in /usr/local/bin, which is non-standard for Ubuntu. You may want to add '--prefix=/usr/bin' to get a more Ubuntu-standard way of doing things.
 
-CPPFLAGS="-L/usr/local/lib -I/usr/local/include"	\
- ./configure    --enable-examples               	\
-                --enable-debug                  	\
-                --enable-depends                	\
-		--enable-maintainer-documentation	\
-		--enable-shared-dependencies		
+./configure --disable-java --disable-perl --enable-fPIC --enable-shared_dependencies --prefix=/usr/bin
+If you're like me and you've had a lot of problems getting things to work in RETS, you may want to include the example code when you compile, as well as the debugging code. You can do that via '--enable-examples' and '--enable-debug'. My configure now looks like this:
 
-Building on CentOS 6.5:
+./configure --disable-java --disable-perl --enable-fPIC --enable-shared_dependencies --prefix=/usr/bin --enable-examples
+I didn't include the --enable-debug because I want to use librets without adding a bunch of debugging overhead. That may change in the future, should my problems continue, but if it does I can always go back and re-build with --enable-debug.
 
-Recent versions of CentOS don't appear to have the proper versions of the dependencies installed. And, if you need to use one of the libRETS bindings that requires a shared library (librets.so), then you need to manually build some of the dependencies. You can install antlr from yum, but you'd be better served to download and install each of the dependencies yourself. Note that I typically use swig-2.0.12 instead of what is installed by yum.
+Unfortunately, for me, this didn't work. My compilation error looks like this:
 
-The hard dependency to get right is boost. More on that in a moment. For the other dependencies, it is best to configure them with something like the following:
+make[1]: Entering directory `/home/eli/Consulting/RETS/librets-1.2.1'
+g++ -g -O2 -fPIC -DHAVE_CONFIG_H -DTARGET_UNIX -DLIBRETS_VERSION='"1.2.1"'  -I/usr/include -I./project/librets/include -c project/examples/src/login.cpp -o build/examples/objects/login.o
+In file included from project/examples/src/login.cpp:19:
+project/examples/src/Options.h:21:37: error: boost/program_options.hpp: No such file or directory
+In file included from project/examples/src/login.cpp:19:
+project/examples/src/Options.h:29: error: ‘boost::program_options’ has not been declared
+project/examples/src/Options.h:29: error: ISO C++ forbids declaration of ‘options_description’ with no type
+project/examples/src/Options.h:29: error: expected ‘;’ before ‘descriptions’
+project/examples/src/Options.h:30: error: ‘boost::program_options’ has not been declared
+project/examples/src/Options.h:30: error: ISO C++ forbids declaration of ‘variables_map’ with no type
+project/examples/src/Options.h:30: error: expected ‘;’ before ‘options’
+make[1]: *** [build/examples/objects/login.o] Error 1
+make[1]: Leaving directory `/home/eli/Consulting/RETS/librets-1.2.1'
+make: *** [all] Error 2
+Not to be one to give up, I look to see if the file exists. Well, looking in my standard header directory (/usr/include) I see a boost directory. But, it has nothing like 'program_options'. Well, a quick search reveals that there IS a program_options for Boost for Ubuntu, you just have to install the proper package
 
-    CFLAGS="-L/usr/local/lib -I/usr/local/include -fPIC" \
-    CPPFLAGS="-L/usr/local/lib -I/usr/local/include -fPIC" \
-    ./configure
-Build and install things in the following order:
+sudo apt-get install libboost-program-options-dev
+This installs the proper program_options files. Now let's try compiling those examples. The compilation will work whether your have built/install librets first or not. Me, I built librets without the examples and installed it, then re-ran configure exactly the way I had run/installed it before, but added --enable-examples to the options. Now, running 'make' just builds the examples. And it worked just great
 
-    openssl
-    curl
-    expat
-    boost
-    swig
-If you use shared libraries, you need to ensure that the .so can be found by the Linux loader. I have noticed on some machines that I must create /etc/ld.so.conf.d/usr.local.lib-x86_64.conf containing:
+As a final note, when you install you'll want to use checkinstall to install the files so that you can easily remove them, should you choose to later.
 
-/usr/local/lib
-As for building boost, download it and untar it. Bootstrap it and then issue the following:
-
-    ./bootstrap.sh
-    ./bjam "toolset=gcc" --v2 cxxflags=-fPIC --build-type=complete --layout=versioned --with-filesystem --with-program_options 
-
-    sudo ./bjam "toolset=gcc" --v2 cxxflags=-fPIC --build-type=complete --layout=versioned --with-filesystem --with-program_options install
-When building librets (fix your java path accordingly if you are using java and make sure the jdk/devel version is installed as well as the jre):
-
-    CPPFLAGS="-L/usr/local/lib -I/usr/local/include"        \
-     ./configure    --enable-examples                       \
-                    --enable-depends                        \
-                    --enable-maintainer-documentation       \
-                    --enable-shared_dependencies            \
-                    --with-expat-prefix=/usr/local          \
-                    --with-boost-prefix=/usr/local          \
-                    --with-java-prefix=/usr/lib/jvm/java-1.7.0-openjdk-1.7.0.65.x86_64/include/ \
-                    --prefix=/usr/local
-
-Earlier CentOS Versions:
-
-From Dan Woolley:
-
-The following are the steps I took to compile and install libRETS 1.3.2 on Centos 5.2. It was more involved than other Linux installations because Centos didn't have recent versions of required libraries in it's repositories.
-
-This compiles for Ruby support only. Additional packages may be required to support Java, Perl, etc. Also, you'll need to remove the --disable-* switches when you ./configure if you want that support.
-
-* Install requirements from Centos RPM repositories using yum:
-  sudo yum install antlr.i386
-  sudo yum install boost-devel.i386
-  sudo yum install expat-devel.i386
-  sudo yum install curl-devel.i386
-  sudo yum install swig.i386
-
-* Install librets from source (http://www.crt.realtors.org/projects/rets/librets/)
-  cd /tmp
-  wget http://www.crt.realtors.org/projects/rets/librets/files/librets-1.3.2.tar.gz
-  tar --gzip -xf librets-1.3.2.tar.gz
-  cd librets-1.3.2
-  ./autogen.sh
-  ./configure --disable-java --disable-perl --disable-dotnet --disable-php --disable-python
-
-* Got errors indicating old verion of curl - need 7.18.2 or greater.  
-No newer rpm packages existed (at the time) for Centos, so must compile curl from source. 
-Same with Swig - librets required 1.3.33 or greater, but no rpm packages that new existed for Centos.
-
-* Install epkg from source (http://www.encap.org/epkg/).  This was suggested to 'wrap' the curl and 
-swig installs for later ease of updating or removal using epkg.
-  cd /tmp
-  wget ftp://ftp.encap.org/pub/encap/epkg/epkg-2.3.9.tar.gz
-  tar --gzip -xf epkg-2.3.9.tar.gz
-  cd epkg-2.3.9
-  ./configure
-  make
-  sudo make install
-  
-* Install curl from source (http://curl.haxx.se/download.html)
-  cd /tmp
-  wget http://curl.haxx.se/download/curl-7.19.5.tar.gz
-  tar --gzip -xf curl-7.19.5.tar.gz
-  cd curl-7.19.5
-  ./configure --prefix=/usr/local/encap/curl-7.19.5
-  make
-  sudo make install
-  sudo epkg curl
-
-* Install swig from source (http://www.swig.org/download.html)
-  cd /tmp
-  wget http://www.sfr-fresh.com/unix/privat/swig-1.3.39.tar.gz
-  tar --gzip -xf swig-1.3.39.tar.gz
-  cd swig-1.3.39
-  ./configure --prefix=/usr/local/encap/swig-1.3.39
-  make
-  sudo make install
-  sudo epkg swig
-
-* Try compiling librets now
-  ./configure --disable-java --disable-perl --disable-dotnet --disable-php --disable-python
-  make
-  sudo make install
-	
-* On 64-bit Centos, add a flag --enable-shared_dependencies so it'll use the .so versions of the libs instead of the .a, because the .a are not compiled with -fPIC and otherwise you'll get an error because it won't find the .a files in /usr/lib64 
-  ./configure --disable-java --disable-perl --disable-dotnet --disable-php --disable-python --enable-shared_dependencies
-  make
-  sudo make install
-
-* Test librets
-  cd project/swig/ruby
-  ruby login.rb
+sudo checkinstall make install
+This will create a package called 'librets' that you can uninstall later.
