@@ -1044,7 +1044,7 @@ request = session.create_search_request(
             istreamPtr inputStream = objectDescriptor-&gt;GetDataStream();
             readUntilEof(inputStream, outputStream);
         }
-    </pre><p>
+</pre><p>
         In C#, we will demonstrate two ways to fetch the data:
     </p><div class="itemizedlist"><ul class="itemizedlist" type="disc"><li class="listitem">
 	    Using the C++ iostream;
