@@ -1131,16 +1131,16 @@ request = session.create_search_request(
         For the Perl, PHP, and Python, we need to fetch the data as a string using
 	<code class="literal">GetDataAsString</code>.
     </p><pre class="programlisting"># perl
-	my $response = $session-&gt;GetObject($request);
+	my $response = $session->GetObject($request);
 
-	my $objectDescriptor = $response-&gt;NextObject();
+	my $objectDescriptor = $response->NextObject();
 
 	while ($objectDescriptor)
 	{
-	    my $objectKey = $objectDescriptor-&gt;GetObjectKey();
-	    my $objectId = $objectDescriptor-&gt;GetObjectId();
-	    my $contentType = $objectDescriptor-&gt;GetContentType();
-	    my $description = $objectDescriptor-&gt;GetDescription();
+	    my $objectKey = $objectDescriptor->GetObjectKey();
+	    my $objectId = $objectDescriptor->GetObjectId();
+	    my $contentType = $objectDescriptor->GetContentType();
+	    my $description = $objectDescriptor->GetDescription();
 
 	    print $objectKey . " object #" . $objectId;
 	    if ($description ne "")
@@ -1155,14 +1155,14 @@ request = session.create_search_request(
 	    open(OUT, "&gt;", $outputFilename) || die ("Couldn't open output file");
 	    binmode(OUT);
 
-	    my $resultdata = $objectDescriptor-&gt;GetDataAsString();
+	    my $resultdata = $objectDescriptor->GetDataAsString();
 	    print Dumper($resultdata);
 	    print length($resultdata) . "\n";
 	    syswrite(OUT, $resultdata);
 
 	    close(OUT);
 
-	    $objectDescriptor = $response-&gt;NextObject();
+	    $objectDescriptor = $response->NextObject();
 	}
 </pre><pre class="programlisting">&lt;? php
 	$results = $session-&gt;GetObject($request);
