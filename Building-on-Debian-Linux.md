@@ -4,7 +4,7 @@ Building librets on Debian (Ubuntu Breezy):
 
 `sudo apt-get install libexpat1-dev libcurl3-dev libboost-dev libboost-filesystem-dev cantlr libantlr-dev autoconf`
 
-`sudo ln -s ```which cantlr``` /usr/bin/antlr`
+`sudo ln -s \`which cantlr\` /usr/bin/antlr`
 
 `./autogen.sh && ./configure && make`
 
