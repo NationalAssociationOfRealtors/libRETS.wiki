@@ -138,7 +138,7 @@ end</pre></div></div><div class="section" title="3.&nbsp;Working with metadata">
             </p></li></ul></div><p>
         In incremental mode, libRETS will fetch the metadata incrementally
         from the server when it is required by the user. This mode is more
-        efficient when there is some proessing to be done at each level of the
+        efficient when there is some processing to be done at each level of the
         metadata, or there is the possibility that not all of the metadata
         will be needed by the user. The downside with libRETS 1.2 and later
         is that libRETS is using the "streaming" mode at the transport layer,
