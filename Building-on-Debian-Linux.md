@@ -2,19 +2,18 @@ Information provided by David Riggs:
 
 Building librets on Debian (Ubuntu Breezy):
 
-`sudo apt-get install libexpat1-dev libcurl3-dev libboost-dev libboost-filesystem-dev cantlr libantlr-dev autoconf`
-
-`sudo ln -s `` `which cantlr` `` /usr/bin/antlr`
-
-`./autogen.sh && ./configure && make`
-
-`sudo make install`
+```
+sudo apt-get install libexpat1-dev libcurl3-dev libboost-dev libboost-filesystem-dev cantlr libantlr-dev autoconf
+sudo ln -s `which cantlr` /usr/bin/antlr
+./autogen.sh && ./configure && make
+sudo make install
+```
 
 From Eli Ribble:
 
 If you would like SWIG support (such as Python bindings), you'll also want to add the swig package before configuring. This would mean you would do the following
 
-`
+```
 sudo apt-get install libexpat1-dev libcurl3-dev libboost-dev \
 	libboost-filesystem-dev cantlr libantlr-dev swig python2.5-dev
 sudo ln -s `which cantlr` /usr/bin/antlr
@@ -22,7 +21,7 @@ sudo ln -s `which cantlr` /usr/bin/antlr
 ./configure
 make
 sudo make install
-`
+```
 
 Now, when I did this, it enabled java and PERL for me. I had to disable them as neither one was set up correctly, and I only really wanted python. You can do so with the following change
 
@@ -30,19 +29,17 @@ Now, when I did this, it enabled java and PERL for me. I had to disable them as 
 
 Even then, it refused to build properly because of some peculiarities of the 64-bit platform I work on. For the sake of record-keeping, my error looked like this:
 
-`
-> /usr/bin/ld: /home/eli/Consulting/RETS/librets-1.2.1/build/librets/ 
-> lib/librets.a(CapabilityUrls.o): relocation R_X86_64_32 against `a  
-> local symbol' can not be used when making a shared object; recompile  
-> with -fPIC
-> /home/eli/Consulting/RETS/librets-1.2.1/build/librets/lib/librets.a:
-> could not read symbols: Bad value
-> collect2: ld returned 1 exit status
-> error: command 'g++' failed with exit status 1
-> make[1]: *** [build/swig/python/_librets.so] Error 1
-> make[1]: Leaving directory `/home/eli/Consulting/RETS/librets-1.2.1'
-> make: *** [all] Error 2
-`
+```
+/usr/bin/ld: /home/eli/Consulting/RETS/librets-1.2.1/build/librets/lib/librets.a(CapabilityUrls.o):
+relocation R_X86_64_32 against `a  local symbol' can not be used when making a shared object; recompile  with -fPIC
+/home/eli/Consulting/RETS/librets-1.2.1/build/librets/lib/librets.a:
+could not read symbols: Bad value
+collect2: ld returned 1 exit status
+error: command 'g++' failed with exit status 1
+make[1]: *** [build/swig/python/_librets.so] Error 1
+make[1]: Leaving directory `/home/eli/Consulting/RETS/librets-1.2.1'
+make: *** [all] Error 2
+```
 
 The solution, from Keith Garner, turned out to enable fPIC (which is disabled by default on 64-bit) and enable shared dependencies. That can be done with
 
@@ -60,7 +57,7 @@ I didn't include the --enable-debug because I want to use librets without adding
 
 Unfortunately, for me, this didn't work. My compilation error looks like this:
 
-`
+```
 make[1]: Entering directory `/home/eli/Consulting/RETS/librets-1.2.1'
 g++ -g -O2 -fPIC -DHAVE_CONFIG_H -DTARGET_UNIX -DLIBRETS_VERSION='"1.2.1"'  -I/usr/include -I./project/librets/include -c project/examples/src/login.cpp -o build/examples/objects/login.o
 In file included from project/examples/src/login.cpp:19:
@@ -75,7 +72,7 @@ project/examples/src/Options.h:30: error: expected ‘;’ before ‘options’
 make[1]: *** [build/examples/objects/login.o] Error 1
 make[1]: Leaving directory `/home/eli/Consulting/RETS/librets-1.2.1'
 make: *** [all] Error 2
-`
+```
 
 Not to be one to give up, I look to see if the file exists. Well, looking in my standard header directory (/usr/include) I see a boost directory. But, it has nothing like 'program_options'. Well, a quick search reveals that there IS a program_options for Boost for Ubuntu, you just have to install the proper package
 
