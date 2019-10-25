@@ -1748,7 +1748,8 @@ if (logging)
 session.SetHttpLogger(logger);
 </pre></div><div class="section" title="8.5.&nbsp;Setting up custom logging for Python"><div class="titlepage"><div><div><h3 class="title"><a name="python"></a>8.5.&nbsp;Setting up custom logging for Python</h3></div></div></div><p>Python is similar to Java, you must create a class with an initialize method and
       a separate method called logHttpData with two parameters that will 
-      log the data:</p><pre class="programlisting"># python
+      log the data:</p>
+<pre class="programlisting"># python
 # To be able to provide a logger to libRETS, you must have an
 # initialize method that calls super and implement a method named
 # logHttpData that takes two arguements.
